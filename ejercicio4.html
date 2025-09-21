@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ejercicio 4</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+<header>Ejercicio 4 - Exportar y Columnas</header>
+<main>
+<div>
+<button id="export">Exportar CSV</button>
+<select id="colopt">
+<option value="razon_social">Ocutar Razón Social en pantallas pequeñas</option>
+<option value="nro_comprobante">Ocultar NroComprobante</option>
+<option value="descripcion_tipo">Ocultar DescripcionTipo</option>
+</select>
+<button id="apply">Aplicar</button>
+</div>
+<table id="t4">
+<thead><tr>
+<th class="c_nro">NroComprobante</th>
+<th class="c_fact">NroFacturaImputada</th>
+<th class="c_tcod">TipoCodigo</th>
+<th class="c_desc">DescripcionTipo</th>
+<th class="c_cod">CodCliente</th>
+<th class="c_raz">RazonSocial</th>
+<th class="c_fecha">FechaComprobante</th>
+<th class="c_tot">TotalComprobante</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</main>
+<script>
+$(function(){
+  let notas=[];
+  function cargar(){ $.getJSON('notas_debito.json',function(d){ notas=d.encabezados_notas_debito||[]; render(); }); }
+  function render(){ const tb=$('#t4 tbody').empty(); notas.forEach(n=>tb.append('<tr>'+
+    '<td class="c_nro">'+(n.nro_comprobante||'')+'</td>'+
+    '<td class="c_fact">'+(n.nro_de_factura_imputada||'')+'</td>'+
+    '<td class="c_tcod">'+(n.tipo_comprobante?.codigo_tipo||'')+'</td>'+
+    '<td class="c_desc">'+(n.tipo_comprobante?.descripcion_tipo||'')+'</td>'+
+    '<td class="c_cod">'+(n.cod_cliente||'')+'</td>'+
+    '<td class="c_raz">'+(n.razon_social||'')+'</td>'+
+    '<td class="c_fecha">'+(n.fecha_comprobante||'')+'</td>'+
+    '<td class="c_tot">'+(n.total_comprobante||'')+'</td>'+
+    '</tr>')); }
+  $('#export').click(function(){
+    const rows=[['NroComprobante','NroFacturaImputada','TipoCodigo','DescripcionTipo','CodCliente','RazonSocial','FechaComprobante','TotalComprobante']];
+    notas.forEach(n=>rows.push([n.nro_comprobante||'',n.nro_de_factura_imputada||'',n.tipo_comprobante?.codigo_tipo||'',n.tipo_comprobante?.descripcion_tipo||'',n.cod_cliente||'',n.razon_social||'',n.fecha_comprobante||'',n.total_comprobante||'']));
+    const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='notas_export.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  });
+  $('#apply').click(function(){
+    const v=$('#colopt').val();
+    $('.c_raz').toggle(v!=='razon_social');
+    $('.c_nro').toggle(v!=='nro_comprobante');
+    $('.c_desc').toggle(v!=='descripcion_tipo');
+  });
+  cargar();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ejercicio 3</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+<header>Ejercicio 3 - Filtrado y Orden</header>
+<main>
+<div>
+<input id="bus" placeholder="buscar razon social o cod">
+<select id="filtro">
+<option value="">Todos</option>
+</select>
+<button id="ord_fecha">Ordenar Fecha</button>
+<button id="ord_total">Ordenar Total</button>
+</div>
+<div>
+<table id="t3">
+<thead><tr>
+<th>NroComprobante</th>
+<th>NroFacturaImputada</th>
+<th>Tipo</th>
+<th>CodCliente</th>
+<th>RazonSocial</th>
+<th>FechaComprobante</th>
+<th>TotalComprobante</th>
+</tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<h3>Agregar Nota</h3>
+<form id="alta">
+<input id="a_nro" placeholder="NroComprobante" required>
+<input id="a_fact" placeholder="NroFacturaImputada" required>
+<select id="a_tipo"></select>
+<input id="a_cod" placeholder="CodCliente" required>
+<input id="a_raz" placeholder="RazonSocial" required>
+<input id="a_fecha" type="date" required>
+<input id="a_total" type="number" step="0.01" required>
+<button>Agregar</button>
+</form>
+</main>
+<script>
+$(function(){
+  let notas=[];
+  let orden=null;
+  function cargar(){ $.getJSON('notas_debito.json',function(d){ notas=d.encabezados_notas_debito||[]; const tipos=d.tipos_comprobante_disponibles||[]; const sel=$('#filtro').empty().append('<option value="">Todos</option>'); const sel2=$('#a_tipo').empty(); tipos.forEach(t=>{ sel.append('<option value="'+t.codigo_tipo+'">'+t.codigo_tipo+' - '+t.descripcion_tipo+'</option>'); sel2.append('<option value="'+t.codigo_tipo+'">'+t.codigo_tipo+' - '+t.descripcion_tipo+'</option>'); }); render(); }); }
+  function render(){
+    const q=$('#bus').val().toLowerCase();
+    const tipo=$('#filtro').val();
+    let arr=notas.filter(n=>!q || (n.razon_social||'').toLowerCase().includes(q) || (n.cod_cliente||'').toLowerCase().includes(q));
+    if(tipo) arr=arr.filter(n=>n.tipo_comprobante?.codigo_tipo===tipo);
+    if(orden==='fecha') arr=arr.slice().sort((a,b)=> new Date(a.fecha_comprobante)-new Date(b.fecha_comprobante));
+    if(orden==='total') arr=arr.slice().sort((a,b)=> (a.total_comprobante||0)-(b.total_comprobante||0));
+    const tb=$('#t3 tbody').empty();
+    arr.forEach(n=>tb.append('<tr><td>'+(n.nro_comprobante||'')+'</td><td>'+(n.nro_de_factura_imputada||'')+'</td><td>'+(n.tipo_comprobante?.codigo_tipo||'')+'</td><td>'+(n.cod_cliente||'')+'</td><td>'+(n.razon_social||'')+'</td><td>'+(n.fecha_comprobante||'')+'</td><td>'+(n.total_comprobante||'')+'</td></tr>'));
+  }
+  $('#bus').on('input',render);
+  $('#filtro').on('change',render);
+  $('#ord_fecha').on('click',function(){orden='fecha';render();});
+  $('#ord_total').on('click',function(){orden='total';render();});
+  $('#alta').on('submit',function(e){e.preventDefault(); const n={nro_comprobante:$('#a_nro').val(),nro_de_factura_imputada:$('#a_fact').val(),tipo_comprobante:{codigo_tipo:$('#a_tipo').val(),descripcion_tipo:$('#a_tipo option:selected').text().split(' - ')[1]},cod_cliente:$('#a_cod').val(),razon_social:$('#a_raz').val(),fecha_comprobante:$('#a_fecha').val(),total_comprobante:parseFloat($('#a_total').val())}; notas.push(n); render(); this.reset();});
+  cargar();
+});
+</script>
+</body>
+</html>

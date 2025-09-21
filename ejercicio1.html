@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ejercicio 1</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+<header>Ejercicio 1 - Listado Notas de Débito</header>
+<main>
+<div>
+<button id="cargar">Cargar datos</button>
+<button id="vaciar">Vaciar datos</button>
+</div>
+<table id="tabla">
+<thead>
+<tr>
+<th>NroComprobante</th>
+<th>NroFacturaImputada</th>
+<th>TipoComprobante</th>
+<th>CodCliente</th>
+<th>RazonSocial</th>
+<th>FechaComprobante</th>
+<th>TotalComprobante</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</main>
+<script>
+$(function(){
+  let datos=[];
+  $('#cargar').on('click',function(){
+    $.getJSON('notas_debito.json',function(d){
+      datos=d.encabezados_notas_debito||[];
+      render();
+    });
+  });
+  $('#vaciar').on('click',function(){datos=[];render();});
+  function render(){
+    const tbody=$('#tabla tbody').empty();
+    datos.forEach(n=>{
+      tbody.append('<tr>'+
+        '<td>'+ (n.nro_comprobante||'') +'</td>'+
+        '<td>'+ (n.nro_de_factura_imputada||'') +'</td>'+
+        '<td>'+ (n.tipo_comprobante?.codigo_tipo||'') + ' - ' + (n.tipo_comprobante?.descripcion_tipo||'') +'</td>'+
+        '<td>'+ (n.cod_cliente||'') +'</td>'+
+        '<td>'+ (n.razon_social||'') +'</td>'+
+        '<td>'+ (n.fecha_comprobante||'') +'</td>'+
+        '<td>'+ (n.total_comprobante||'') +'</td>'+
+        '</tr>');
+    });
+  }
+});
+</script>
+</body>
+</html>
